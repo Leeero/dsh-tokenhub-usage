@@ -16,12 +16,12 @@
   <p>
     <a href="#功能">功能</a> ·
     <a href="#安装">安装</a> ·
-    <a href="#上架插件市场">上架市场</a> ·
+    <a href="#插件市场">插件市场</a> ·
     <a href="#配置">配置</a> ·
     <a href="#工作原理">工作原理</a> ·
     <a href="#价目规则">价目规则</a> ·
     <a href="#已知边界">已知边界</a> ·
-    <a href="#开发与验证">开发</a> ·
+    <a href="#开发">开发</a> ·
     <a href="#english">English</a>
   </p>
 </div>
@@ -55,7 +55,7 @@ TokenHub  已用 62%  [████░░]  剩 122万 积分            ↻  �
 - `Auto  统一11`：按档位统一计价的模型（Auto、DeepSeek 原厂直供、GLM-5.2、Hy3）
 - 显示的是**当前实际抵扣价**：限时优惠生效就是优惠价，走进高峰时段就是高峰价；每分钟重读一次，换模型 / 换套餐 / 跨整点都跟着变
 
-价格是**纯样式**实现：`conversation.input.model.label` 是 selector 自带的替换槽，占它就得重画模型名和目录 badge、丢掉省略号和焦点语义。所以这里不替换组件，而是按 selector 文档化的 `data-provider-id` / `data-model-id` 注入 `::after` 规则（每个模型一条），模型名、省略号、焦点、搜索、点击全部仍由 selector 自己负责。
+价格用 selector 文档化的 `data-provider-id` / `data-model-id` 注入 `::after` 样式实现，不替换它的 label 组件——模型名、省略号、焦点、搜索、点击仍由 selector 自己负责。
 
 **3. 模型菜单里的价目表**
 
@@ -74,58 +74,53 @@ TokenHub  已用 62%  [████░░]  剩 122万 积分            ↻  �
 
 ## 安装
 
-这是一个 DSH **bundle**（Host 半 + Client 半 + 一条 `cordis.patch.yml` 行），装进某个 profile 后对该 profile 的所有会话生效。
+这是一个 DSH **bundle**（Host 半 + Client 半 + 一条 `cordis.patch.yml` 行），装进某个 profile 后对该 profile 的所有会话生效。三种装法任选一种。
 
-**方式 A：Plugins 页添加本地目录（推荐）**
-
-1. 拿到目录：`git clone https://github.com/Leeero/dsh-tokenhub-usage.git`
-2. DSH 打开 **Plugins → Add plugin**，指向刚克隆的目录
-3. 在弹出的行里确认 `dsh-tokenhub-usage` 已启用，然后**重启 DSH**
-
-**方式 B：命令行装进 profile**
+**方式 A：从 npm 装（一行命令）**
 
 ```sh
-# 从 npm 装（推荐）
 dsh plugin --profile <profile 名> add dsh-tokenhub-usage
-
-# 从 GitHub 装（跟主干最新提交，不需要 npm）
-dsh plugin --profile <profile 名> add github:Leeero/dsh-tokenhub-usage
 ```
 
-拆开看这两行：
+`dsh plugin` 本身不做安装，它把参数转给 pnpm、在 profile 目录里执行。拆开看：
 
 | 片段 | 含义 |
 | --- | --- |
-| `dsh plugin` | DSH 的插件命令，本身不做安装，**把后面的参数原样转给 pnpm**，在 profile 目录里执行 |
-| `--profile <profile 名>` | 装到哪个 profile。取值就是 `~/.dsh/profiles/` 下的目录名（例如 `desktop`、`web`），`<...>` 是占位符，要换成真实名字 |
-| `add <spec>` | pnpm 的 `add`：下载包装进该 profile 的 `node_modules`，并记进它的 `package.json` 依赖 |
+| `dsh plugin` | DSH 的插件子命令，纯转发给 pnpm |
+| `--profile <profile 名>` | 装到哪个 profile，取值是 `~/.dsh/profiles/` 下的目录名（如 `desktop`、`web`）；`<…>` 是占位符 |
+| `add <spec>` | pnpm 的 `add`：下载包、写进该 profile 的 `node_modules` 与 `package.json` |
 | `dsh-tokenhub-usage` | npm 包名，pnpm 从 registry 解析版本 |
-| `github:owner/repo` | pnpm 的 Git 协议：直接装仓库默认分支，不经过 npm；依赖会记成 `github:Leeero/dsh-tokenhub-usage` |
+| `github:owner/repo` | pnpm 的 Git 协议：装仓库默认分支，不经过 npm |
 
-两种装法的差别只在「以后怎么更新」：npm 装法是换版本号（`add dsh-tokenhub-usage@1.3.1`），Git 装法是把新提交拉下来；DSH 插件页的「更新」对 Git 依赖按提交比较。
+装完还要在 **Plugins** 页把 `dsh-tokenhub-usage` 这一行打开（`add` 只负责装，不会自动选进 `dsh.profile.bundles`），然后重启 DSH。
 
-> `add` 只负责**装**，不会自动把 bundle 选进 profile 的 `dsh.profile.bundles`。所以装完还要在 **Plugins** 页把 `dsh-tokenhub-usage` 这一行打开（或确认它是启用状态），然后重启 DSH。
+**方式 B：Plugins 页添加本地目录**
 
-> `dsh plugin add` 不会装「发布不满 24 小时」的版本（pnpm 会静默落到 24h 前的最新版）；想马上试刚发的版本，写明确版本号，例如 `dsh-tokenhub-usage@1.3.0`。
+1. `git clone https://github.com/Leeero/dsh-tokenhub-usage.git`
+2. **Plugins → Add plugin**，指向克隆下来的目录
+3. 确认 `dsh-tokenhub-usage` 已启用，重启 DSH
 
-> **重启是必须的**：Client 半的 bundle 在 DSH 启动时构建，只改文件不会自动重载（除非你同时跑着 `pnpm run dev:web` 那套开发 watcher）。
+**方式 C：从 Git 装（不需要 npm）**
 
-## 上架插件市场
+```sh
+dsh plugin --profile <profile 名> add github:Leeero/dsh-tokenhub-usage
+```
 
-插件市场来自精选列表 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)：数据是 `data/plugins/*.yml`（一个插件一个文件），同一份数据生成 format-1 索引 `https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json`，DSH 内置的 **Discover** 与 [dsh-market](https://github.com/dsh-market/dsh-market) 都读它。
+跟主干最新提交；代价是以后更新按 commit 比较，而不是版本号。
 
-收录提交要的就是**一个文件**：把 [`docs/market/Leeero__dsh-tokenhub-usage.yml`](docs/market/Leeero__dsh-tokenhub-usage.yml) 复制到那个仓库的 `data/plugins/` 下提 PR（不要手工改它的 README——README 由脚本从 YAML 生成）。
+> pnpm 会跳过「发布不满 24 小时」的版本，静默落到一天前的最新版；要立刻装刚发的版本请写全版本号，例如 `dsh-tokenhub-usage@1.3.0`。
 
-该列表的硬门槛，本仓库的现状：
+> 重启是必须的：Client 半在 DSH 启动时构建，刷新页面不会加载新版。
 
-- `package.json` 声明 `dsh.bundle` manifest —— ✅
-- 仓库创建满 1 天、含可用代码 —— ✅（当天提交会被 gate 挡一次，稍后自动重跑）
-- 仓库带 `dsh-plugin` topic —— ✅
-- 位图 icon（SVG 不收）—— ✅ `assets/icon-180.png`
-- 市场截图 `screenshots.json` —— ✅ 指向 `docs/screenshots/` 里的两张
-- 描述必须与代码一致（评审会对着源码核）—— 见上方功能表
+## 插件市场
 
-> 已发布到 npm：[`dsh-tokenhub-usage`](https://www.npmjs.com/package/dsh-tokenhub-usage)。列表的 npm 映射由 registry 按 `repository` 字段自动关联，条目里不需要写 `npm:`。
+市场列表读的是精选列表 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 生成的 format-1 索引，[dsh-market](https://github.com/dsh-market/dsh-market) 与 DSH 内置 **Discover** 读的是同一份。
+
+- 装了 dsh-market：直接在市场里搜 `dsh-tokenhub-usage`
+- 用内置 Discover：先 **Plugins → Discover → Index sources** 加上
+  `https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json`，再搜
+
+收录条目已提交（[PR #25238](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/25238)），合并后索引一天内刷新；在那之前用上面的 A / B / C 安装。条目本身和维护说明在 [`docs/market/`](docs/market/README.md)。
 
 ## 配置
 
@@ -198,15 +193,15 @@ dsh plugin --profile <profile 名> add github:Leeero/dsh-tokenhub-usage
 - 接口返回的 `PackageStatus` 是大写（`ACTIVE`）、时间戳是东八区 `YYYY-MM-DD HH:mm:ss` 而非 ISO 8601，Host 侧已归一化
 - 团队版 / 混元版套餐需改 `productType`；价目表是按**个人版**文档建的
 
-## 开发与验证
+## 开发
 
 ```
-index.js     Host 半：签名、缓存、四条路由、会话日志 fold
-prices.js    价目快照 + 规则引擎（纯数据 + 纯函数，可单独 node 跑）
+index.js     Host 半：TC3 签名、缓存、四条路由、会话日志 fold
+prices.js    价目快照 + 规则引擎（纯数据 + 纯函数，不依赖 DSH 运行时）
 client.js    Client 半：横条、浮层、模型菜单行、价目表、单价样式表
 ```
 
-`prices.js` 不依赖 DSH 运行时，可以直接验证规则：
+`prices.js` 可以直接用 node 验证规则，不必启动 DSH：
 
 ```sh
 node --input-type=module -e "
@@ -217,9 +212,7 @@ console.log(inferPlan(1980, 'personal'))
 "
 ```
 
-Client 半也可以用最小 hooks 运行时 + 真实 `STYLES` 渲染成 HTML，在 240px（宿主菜单宽度）里截图核对，不必每次都重启 DSH。
-
-改完 Client 半记得重启 DSH 才能看到（bundle 在启动时构建）。
+改了 Client 半要重启 DSH 才生效（bundle 在启动时构建）。
 
 ## License
 
@@ -241,7 +234,7 @@ A DeepSeek Harness bundle that shows your Tencent Cloud **TokenHub** plan usage 
 
 **Why**: the plan gateway (`…/plan/v3`) exposes no usage route, and Tencent Cloud publishes no price API — prices live only in an HTML document. The Host half signs `DescribeTokenPlanPersonalPackage` with a CAM key and ships a snapshot of the official credit table plus the rule engine (split vs. flat pricing, peak hours, limited-time rows, input-length tiers, plan-tier inference). It also folds each Session's own log into credits.
 
-**Install** (in a DSH profile): clone this repo and add the directory through **Plugins → Add plugin**, then restart DSH.
+**Install**: `dsh plugin --profile <profile> add dsh-tokenhub-usage`, enable the row under **Plugins**, then restart DSH (or add the cloned directory through **Plugins → Add plugin**).
 
 **Configuration**: create a CAM key with `QcloudTokenHubReadOnlyAccess`, paste it into the panel once (or set `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY`). Optional config: `providerId`, `priceMode` (`auto`/`list`/`promo`), `planTier`, `priceOverrides`, `sessionCost`, `inputIncludesCache`, `refreshSeconds`, `productType`, `region`.
 
