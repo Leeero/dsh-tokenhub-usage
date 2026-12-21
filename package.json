@@ -1,7 +1,6 @@
 {
-  "name": "@local/dsh-tokenhub-usage",
+  "name": "dsh-tokenhub-usage",
   "version": "1.3.0",
-  "private": true,
   "type": "module",
   "description": "DeepSeek Harness bundle: live Tencent Cloud TokenHub plan usage and per-model credit prices",
   "license": "MIT",

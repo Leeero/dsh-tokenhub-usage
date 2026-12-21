@@ -78,15 +78,21 @@ TokenHub  已用 62%  [████░░]  剩 122万 积分            ↻  �
 
 1. 拿到目录：`git clone https://github.com/Leeero/dsh-tokenhub-usage.git`
 2. DSH 打开 **Plugins → Add plugin**，指向刚克隆的目录
-3. 在弹出的行里确认 `@local/dsh-tokenhub-usage` 已启用，然后**重启 DSH**
+3. 在弹出的行里确认 `dsh-tokenhub-usage` 已启用，然后**重启 DSH**
 
 **方式 B：命令行装进 profile**
 
 ```sh
+# 从 GitHub 装（任何提交都能装，不需要 npm）
 dsh plugin --profile <你的 profile 名> add github:Leeero/dsh-tokenhub-usage
+
+# 从 npm 装（包名 dsh-tokenhub-usage；npm 上有该版本时可用）
+dsh plugin --profile <你的 profile 名> add dsh-tokenhub-usage
 ```
 
-这条命令只是把包装进 profile 的 `node_modules`；还要在 **Plugins** 页确认 `@local/dsh-tokenhub-usage` 这一行存在并启用（没有出现就用方式 A 指向 `node_modules/@local/dsh-tokenhub-usage`），然后重启。
+这两条命令都只是把包装进 profile 的 `node_modules`；还要在 **Plugins** 页确认 `dsh-tokenhub-usage` 这一行存在并启用（没有出现就用方式 A 指向 `node_modules/dsh-tokenhub-usage` 或 `node_modules/@local/dsh-tokenhub-usage`），然后重启。
+
+> `dsh plugin add` 不会装「发布不满 24 小时」的版本（pnpm 会静默落到 24h 前的最新版）；想马上试刚发的版本，写明确版本号，例如 `dsh-tokenhub-usage@1.3.0`。
 
 > **重启是必须的**：Client 半的 bundle 在 DSH 启动时构建，只改文件不会自动重载（除非你同时跑着 `pnpm run dev:web` 那套开发 watcher）。
 
@@ -105,7 +111,7 @@ dsh plugin --profile <你的 profile 名> add github:Leeero/dsh-tokenhub-usage
 - 市场截图 `screenshots.json` —— ✅ 指向 `docs/screenshots/` 里的两张
 - 描述必须与代码一致（评审会对着源码核）—— 见上方功能表
 
-> npm 发布**不影响收录**；发了才有一键安装与下载量。当前包名是 `@local/dsh-tokenhub-usage` 且 `private: true`，`dsh plugin add` 只能走 `github:` 形式。
+> 包名 `dsh-tokenhub-usage` 与 npm 包名一致；发布 npm 后，列表的 npm 映射会由 registry 按 `repository` 字段自动关联，条目里不需要写 `npm:`。
 
 ## 配置
 

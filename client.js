@@ -9,7 +9,7 @@
  */
 
 window.__ModuleLoader__.load({
-  id: '@local/dsh-tokenhub-usage',
+  id: 'dsh-tokenhub-usage',
   factory(require) {
     const React = require('react')
     const h = React.createElement
