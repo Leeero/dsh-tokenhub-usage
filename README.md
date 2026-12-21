@@ -14,6 +14,7 @@
   <p>
     <a href="#功能">功能</a> ·
     <a href="#安装">安装</a> ·
+    <a href="#上架插件市场">上架市场</a> ·
     <a href="#配置">配置</a> ·
     <a href="#工作原理">工作原理</a> ·
     <a href="#价目规则">价目规则</a> ·
@@ -88,6 +89,23 @@ dsh plugin --profile <你的 profile 名> add github:Leeero/dsh-tokenhub-usage
 这条命令只是把包装进 profile 的 `node_modules`；还要在 **Plugins** 页确认 `@local/dsh-tokenhub-usage` 这一行存在并启用（没有出现就用方式 A 指向 `node_modules/@local/dsh-tokenhub-usage`），然后重启。
 
 > **重启是必须的**：Client 半的 bundle 在 DSH 启动时构建，只改文件不会自动重载（除非你同时跑着 `pnpm run dev:web` 那套开发 watcher）。
+
+## 上架插件市场
+
+插件市场来自精选列表 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)：数据是 `data/plugins/*.yml`（一个插件一个文件），同一份数据生成 format-1 索引 `https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json`，DSH 内置的 **Discover** 与 [dsh-market](https://github.com/dsh-market/dsh-market) 都读它。
+
+收录提交要的就是**一个文件**：把 [`docs/market/Leeero__dsh-tokenhub-usage.yml`](docs/market/Leeero__dsh-tokenhub-usage.yml) 复制到那个仓库的 `data/plugins/` 下提 PR（不要手工改它的 README——README 由脚本从 YAML 生成）。
+
+该列表的硬门槛，本仓库的现状：
+
+- `package.json` 声明 `dsh.bundle` manifest —— ✅
+- 仓库创建满 1 天、含可用代码 —— ✅（当天提交会被 gate 挡一次，稍后自动重跑）
+- 仓库带 `dsh-plugin` topic —— ✅
+- 位图 icon（SVG 不收）—— ✅ `assets/icon-180.png`
+- 市场截图 `screenshots.json` —— ✅ 指向 `docs/screenshots/` 里的两张
+- 描述必须与代码一致（评审会对着源码核）—— 见上方功能表
+
+> npm 发布**不影响收录**；发了才有一键安装与下载量。当前包名是 `@local/dsh-tokenhub-usage` 且 `private: true`，`dsh plugin add` 只能走 `github:` 形式。
 
 ## 配置
 
