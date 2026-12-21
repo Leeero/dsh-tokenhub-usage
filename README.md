@@ -108,7 +108,7 @@ dsh plugin --profile <profile 名> add github:Leeero/dsh-tokenhub-usage
 
 跟主干最新提交；代价是以后更新按 commit 比较，而不是版本号。
 
-> pnpm 会跳过「发布不满 24 小时」的版本，静默落到一天前的最新版；要立刻装刚发的版本请写全版本号，例如 `dsh-tokenhub-usage@1.3.0`。
+> pnpm 会跳过「发布不满 24 小时」的版本，静默落到一天前的最新版；要立刻装刚发的版本请写全版本号，例如 `dsh-tokenhub-usage@1.3.1`。
 
 > 重启是必须的：Client 半在 DSH 启动时构建，刷新页面不会加载新版。
 
