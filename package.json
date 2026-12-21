@@ -3,7 +3,26 @@
   "version": "1.3.0",
   "private": true,
   "type": "module",
-  "description": "Shows the live Tencent Cloud TokenHub plan quota and per-model credit prices",
+  "description": "DeepSeek Harness bundle: live Tencent Cloud TokenHub plan usage and per-model credit prices",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Leeero/dsh-tokenhub-usage.git"
+  },
+  "homepage": "https://github.com/Leeero/dsh-tokenhub-usage#readme",
+  "bugs": {
+    "url": "https://github.com/Leeero/dsh-tokenhub-usage/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-bundle",
+    "dsh-plugin",
+    "tokenhub",
+    "tencent-cloud",
+    "credits",
+    "pricing"
+  ],
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
