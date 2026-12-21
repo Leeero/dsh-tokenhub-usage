@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "TokenHub plan usage & model prices",
+    "description": "Shows the live quota of your Tencent Cloud TokenHub plan in the bar under the composer — credits used and remaining, the plan cycle, the expiry date and the token counts — and prints every model's credit price straight in the model selector (credits per million tokens, peak hours and limited-time prices included). The model menu also gains a full price list. Choose the bar for the details popover, which adds the current model's price and the credits this session has spent; the numbers refresh every minute. Usage comes from the Tencent Cloud API, so it needs a CAM key with QcloudTokenHubReadOnlyAccess — paste it into the panel once.",
+    "detail": "docs/DETAIL.md"
+  }
+}

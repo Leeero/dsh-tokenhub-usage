@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "TokenHub 套餐用量与模型价格",
+    "description": "在输入框下方的横条里实时显示腾讯云 TokenHub 套餐用量：已用 / 剩余积分、套餐周期、到期时间与 token 用量；并在模型选择器里直接标出每个模型的积分抵扣单价（积分 / 百万 tokens，含高峰时段与限时优惠），模型菜单里还有一行完整的价目表。点横条可展开详情浮层，含当前模型单价与本会话已用积分，数值每分钟自动刷新。用量来自腾讯云 API，需要一枚带 QcloudTokenHubReadOnlyAccess 权限的 CAM 密钥，展开面板填一次即可。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

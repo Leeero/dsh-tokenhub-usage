@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none" role="img" aria-label="Plan usage gauge">
+  <defs>
+    <linearGradient id="thu-arc" x1="8" y1="6" x2="30" y2="28" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#69B9FF"/>
+      <stop offset="1" stop-color="#324DE2"/>
+    </linearGradient>
+    <linearGradient id="thu-hub" x1="15" y1="15" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4D8BFF"/>
+      <stop offset="1" stop-color="#324DE2"/>
+    </linearGradient>
+  </defs>
+  <circle cx="18" cy="18" r="12.5" stroke="#BFCBDE" stroke-opacity="0.55" stroke-width="3.4"
+          stroke-linecap="round" stroke-dasharray="52.4 26.2" transform="rotate(150 18 18)"/>
+  <circle cx="18" cy="18" r="12.5" stroke="url(#thu-arc)" stroke-width="3.4"
+          stroke-linecap="round" stroke-dasharray="32.5 46.1" transform="rotate(150 18 18)"/>
+  <circle cx="18" cy="18" r="4.6" fill="#4D6BFE" fill-opacity="0.16"/>
+  <circle cx="18" cy="18" r="2.1" fill="url(#thu-hub)"/>
+</svg>

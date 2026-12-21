@@ -1,0 +1,6 @@
+- insert:
+    - id: tokenhub-usage
+      name: '@local/dsh-tokenhub-usage'
+      config:
+        productType: personal
+        refreshSeconds: 60

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img"
+     aria-label="套餐用量仪表、输入框下方的用量横条，以及两者之间展开的套餐详情面板">
+  <defs>
+    <linearGradient id="arc" x1="58" y1="94" x2="150" y2="186" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#69B9FF"/>
+      <stop offset="1" stop-color="#324DE2"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="300" rx="16" fill="#F4F6FB"/>
+
+  <!-- usage gauge -->
+  <circle cx="104" cy="140" r="46" stroke="#E1E7F1" stroke-width="12" fill="none"
+          stroke-linecap="round" stroke-dasharray="192.7 96.3" transform="rotate(150 104 140)"/>
+  <circle cx="104" cy="140" r="46" stroke="url(#arc)" stroke-width="12" fill="none"
+          stroke-linecap="round" stroke-dasharray="119.5 169.6" transform="rotate(150 104 140)"/>
+  <circle cx="104" cy="140" r="18" fill="#EEF2FF"/>
+  <circle cx="104" cy="140" r="5" fill="#324DE2"/>
+  <rect x="72" y="206" width="64" height="14" rx="7" fill="#2F3A4B"/>
+  <rect x="84" y="230" width="40" height="6" rx="3" fill="#C9D2E4"/>
+
+  <!-- plan details panel -->
+  <rect x="228" y="40" width="376" height="196" rx="12" fill="#0B1B2B" fill-opacity="0.05"/>
+  <rect x="228" y="36" width="376" height="196" rx="12" fill="#FFFFFF" stroke="#E6EAF3"/>
+  <rect x="248" y="56" width="10" height="10" rx="3" fill="#C9D2E4"/>
+  <rect x="266" y="57" width="52" height="8" rx="4" fill="#C9D2E4"/>
+  <g stroke="#B9C4D6" stroke-width="1.6" stroke-linecap="round">
+    <path d="M575 56l8 8M583 56l-8 8"/>
+  </g>
+  <path d="M248 80h336" stroke="#EEF2F8"/>
+
+  <rect x="248" y="96" width="34" height="6" rx="3" fill="#D7DEEB"/>
+  <rect x="356" y="96" width="34" height="6" rx="3" fill="#D7DEEB"/>
+  <rect x="464" y="96" width="34" height="6" rx="3" fill="#D7DEEB"/>
+  <rect x="248" y="110" width="56" height="13" rx="4" fill="#2F3A4B"/>
+  <rect x="356" y="110" width="56" height="13" rx="4" fill="#2F3A4B"/>
+  <rect x="464" y="110" width="56" height="13" rx="4" fill="#2F3A4B"/>
+  <path d="M248 140h336" stroke="#EEF2F8"/>
+
+  <g fill="#DDE4EF">
+    <rect x="248" y="156" width="32" height="6" rx="3"/>
+    <rect x="356" y="156" width="32" height="6" rx="3"/>
+    <rect x="464" y="156" width="32" height="6" rx="3"/>
+    <rect x="248" y="186" width="32" height="6" rx="3"/>
+    <rect x="356" y="186" width="32" height="6" rx="3"/>
+    <rect x="464" y="186" width="32" height="6" rx="3"/>
+  </g>
+  <g fill="#AEB9CC">
+    <rect x="248" y="167" width="44" height="8" rx="4"/>
+    <rect x="356" y="167" width="44" height="8" rx="4"/>
+    <rect x="464" y="167" width="44" height="8" rx="4"/>
+    <rect x="248" y="197" width="44" height="8" rx="4"/>
+    <rect x="356" y="197" width="44" height="8" rx="4"/>
+    <rect x="464" y="197" width="44" height="8" rx="4"/>
+  </g>
+  <rect x="248" y="208" width="34" height="7" rx="3.5" fill="#4D6BFE"/>
+  <rect x="522" y="209" width="62" height="6" rx="3" fill="#DDE4EF"/>
+
+  <!-- usage bar under the composer -->
+  <rect x="52" y="255" width="536" height="34" rx="12" fill="#0B1B2B" fill-opacity="0.05"/>
+  <rect x="52" y="252" width="536" height="34" rx="12" fill="#FFFFFF" stroke="#E6EAF3"/>
+  <circle cx="72" cy="269" r="3.5" fill="#34C08B"/>
+  <rect x="82" y="265" width="34" height="8" rx="4" fill="#C9D2E4"/>
+  <rect x="126" y="266.5" width="64" height="5" rx="2.5" fill="#E8EDF6"/>
+  <rect x="126" y="266.5" width="40" height="5" rx="2.5" fill="#4D6BFE"/>
+  <rect x="202" y="265" width="44" height="8" rx="4" fill="#AEB9CC"/>
+  <g stroke="#B9C4D6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M548 265.6a3.4 3.4 0 1 0 3.4 3.4"/>
+    <path d="M551.4 263v3.4h-3.4"/>
+    <path d="M566 266.5l3.5 3.5 3.5-3.5"/>
+  </g>
+</svg>
