@@ -187,12 +187,10 @@ window.__ModuleLoader__.load({
         priceMenuLabel: 'TokenHub prices',
         priceTitle: 'TokenHub credit prices',
         priceUnit: 'credits per 1M tokens',
-        priceLegend: '{inShort} = {inFull} · {outShort} = {outFull}',
+        priceSeparator: '｜',
+        priceLegendOrder: 'in｜out｜cache',
         priceInShort: 'in',
         priceOutShort: 'out',
-        priceFlatShort: 'flat',
-        priceInput: 'input',
-        priceOutput: 'output',
         pricePerMillion: 'per 1M tokens',
         priceMoney: 'In yuan',
         priceMoneyUnit: 'yuan per 1M tokens',
@@ -206,7 +204,7 @@ window.__ModuleLoader__.load({
         priceOffPeak: 'off-peak',
         priceTierUnknown: 'plan tier unknown',
         priceCurrentModel: 'Current model',
-        priceRate: 'Rate',
+        priceRate: 'Rate (in｜out｜cache)',
         priceSessionCredits: 'This session',
         priceCredits: 'credits',
         priceSessionCalls: '{calls} calls',
@@ -275,12 +273,10 @@ window.__ModuleLoader__.load({
         priceMenuLabel: 'TokenHub 价格',
         priceTitle: 'TokenHub 积分抵扣价',
         priceUnit: '每百万 tokens 积分',
-        priceLegend: '{inShort} = {inFull} · {outShort} = {outFull}',
+        priceSeparator: '｜',
+        priceLegendOrder: '入｜出｜缓存',
         priceInShort: '入',
         priceOutShort: '出',
-        priceFlatShort: '统一',
-        priceInput: '输入',
-        priceOutput: '输出',
         pricePerMillion: '每百万 tokens',
         priceMoney: '折合金额',
         priceMoneyUnit: '元 · 每百万 tokens',
@@ -294,7 +290,7 @@ window.__ModuleLoader__.load({
         priceOffPeak: '空闲时段',
         priceTierUnknown: '套餐档位未知',
         priceCurrentModel: '当前模型',
-        priceRate: '当前单价',
+        priceRate: '当前单价（入｜出｜缓存）',
         priceSessionCredits: '本会话',
         priceCredits: '积分',
         priceSessionCalls: '{calls} 次调用',
@@ -409,27 +405,17 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * The reading a price list row carries: `入 60 · 出 180 · 缓存 3`, or `统一 11`.
-     * The plan popover asks for `cache: false` because it has one line per reading.
+     * One compact reading for every surface: `8.8｜35.2｜0.352` — 输入、输出、缓存命中
+     * in that order, separated by `priceSeparator` with no per-number labels; the legend
+     * `入｜出｜缓存` spells out the order once. A flat-priced model is a single number,
+     * because one price covers every token type.
      */
-    function rowRate(price, t, options = {}) {
+    function rowRate(price, t) {
       if (!hasRate(price)) return ''
-      if (price.mode === 'flat') return `${t('priceFlatShort')} ${formatRate(price.flat)}`
-      const parts = [
-        `${t('priceInShort')} ${formatRate(price.input)}`,
-        `${t('priceOutShort')} ${formatRate(price.output)}`,
-      ]
-      if (options.cache !== false && Number(price.cacheRead) > 0) {
-        parts.push(`${t('priceCacheShort')} ${formatRate(price.cacheRead)}`)
-      }
-      return parts.join(' · ')
-    }
-
-    /** The same price beside a model name, where every character counts: `入12 出48`. */
-    function badgeRate(price, t) {
-      if (!hasRate(price)) return ''
-      if (price.mode === 'flat') return `${t('priceFlatShort')}${formatRate(price.flat)}`
-      return `${t('priceInShort')}${formatRate(price.input)} ${t('priceOutShort')}${formatRate(price.output)}`
+      if (price.mode === 'flat') return formatRate(price.flat)
+      const parts = [formatRate(price.input), formatRate(price.output)]
+      if (Number(price.cacheRead) > 0) parts.push(formatRate(price.cacheRead))
+      return parts.join(t('priceSeparator'))
     }
 
     /** 元 per million tokens, so the same price is readable as money. */
@@ -439,31 +425,27 @@ window.__ModuleLoader__.load({
       return String(Math.round((number / CREDITS_PER_YUAN) * 100) / 100)
     }
 
-    function moneyText(price) {
+    function moneyText(price, t) {
       if (!hasRate(price)) return ''
       if (price.mode === 'flat') return formatYuan(price.flat)
-      return `${formatYuan(price.input)} / ${formatYuan(price.output)}`
+      return [formatYuan(price.input), formatYuan(price.output)].join(t('priceSeparator'))
     }
 
     /** The row tooltip: the full rate, cache line, and the 刊例价 behind a promo. */
     function priceTooltip(model, t) {
       const parts = []
-      if (model.mode === 'flat') {
-        parts.push(`${t('priceFlatShort')} ${formatRate(model.flat)}`)
-      } else {
-        parts.push(`${t('priceInShort')} ${formatRate(model.input)}`)
-        parts.push(`${t('priceOutShort')} ${formatRate(model.output)}`)
-      }
-      if (Number(model.cacheRead) > 0 && model.mode !== 'flat') {
-        parts.push(`${t('priceCacheShort')} ${formatRate(model.cacheRead)}`)
+      const rate = rowRate(model, t)
+      if (rate !== '') {
+        parts.push(`${model.mode === 'flat' ? t('priceFlat') : t('priceLegendOrder')} ${rate}`)
       }
       if (model.priced === 'promo' && model.list !== null && typeof model.list === 'object') {
         const list = model.mode === 'flat'
           ? formatRate(model.flatList)
-          : `${formatRate(model.list.input)}/${formatRate(model.list.output)}`
+          : [formatRate(model.list.input), formatRate(model.list.output)]
+            .join(t('priceSeparator'))
         parts.push(`${t('priceListPrice')} ${list}`)
       }
-      const money = moneyText(model)
+      const money = moneyText(model, t)
       if (money !== '') parts.push(`${t('priceMoney')} ¥${money}`)
       const line = `${model.name ?? model.id} · ${parts.join(' · ')}（${t('pricePerMillion')}）`
       return typeof model.note === 'string' && model.note !== '' ? `${line}\n${model.note}` : line
@@ -499,7 +481,7 @@ window.__ModuleLoader__.load({
       const rows = []
       for (const model of models) {
         if (model === null || typeof model !== 'object' || typeof model.id !== 'string') continue
-        const text = badgeRate(model, t)
+        const text = rowRate(model, t)
         if (text === '') continue
         rows.push(`[data-provider-id="${cssAttribute(providerId)}"][data-model-id="${cssAttribute(model.id)}"]::after{`
           + `content:" ${cssText(text)}"}`)
@@ -744,12 +726,7 @@ window.__ModuleLoader__.load({
             ? null
             : h('span', { className: 'thu-pane-band' }, band === 'peak' ? t('pricePeak') : t('priceOffPeak'))),
         h('div', { className: 'thu-pane-legend' }, [
-          t('priceLegend', {
-            inShort: t('priceInShort'),
-            inFull: t('priceInput'),
-            outShort: t('priceOutShort'),
-            outFull: t('priceOutput'),
-          }),
+          [t('priceInShort'), t('priceOutShort'), t('priceCacheShort')].join(t('priceSeparator')),
           plan !== null && Number(plan.totalCredits) > 0
             ? ` · ${t('pricePlanTotal', { credits: formatCount(plan.totalCredits, undefined) })}`
             : '',
@@ -760,7 +737,7 @@ window.__ModuleLoader__.load({
         items.push(h('div', { className: 'thu-price-note', key: 'empty' }, t('priceHint')))
       }
       for (const model of listed) {
-        const text = badgeRate(model, t)
+        const text = rowRate(model, t)
         const unknown = text === ''
         items.push(h('div', {
           className: 'thu-price-row',
@@ -921,8 +898,8 @@ window.__ModuleLoader__.load({
         : current !== null && typeof current.model === 'string'
           ? current.model
           : null
-      const currentRateText = currentPrice === null ? '' : rowRate(currentPrice, t, { cache: false })
-      const currentMoneyText = currentPrice === null ? '' : moneyText(currentPrice)
+      const currentRateText = currentPrice === null ? '' : rowRate(currentPrice, t)
+      const currentMoneyText = currentPrice === null ? '' : moneyText(currentPrice, t)
 
       React.useEffect(() => {
         if (!open || !showForm) return

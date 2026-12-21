@@ -51,8 +51,8 @@ TokenHub  已用 62%  [████░░]  剩 122万 积分            ↻  �
 
 模型名后面直接跟着它的积分价，输入框触发键、菜单当前值、菜单里每一行三处都生效：
 
-- `Hy4  入60 出180`：分 token 类型计价的模型，`入` = 输入、`出` = 输出
-- `Auto  统一11`：按档位统一计价的模型（Auto、DeepSeek 原厂直供、GLM-5.2、Hy3）
+- `Hy4  8.8｜35.2｜0.352`：分 token 类型计价的模型，依次是**输入｜输出｜缓存命中**
+- `Auto  11`：按档位统一计价的模型（Auto、DeepSeek 原厂直供、GLM-5.2、Hy3）只有一个价，所以只有一个数
 - 显示的是**当前实际抵扣价**：限时优惠生效就是优惠价，走进高峰时段就是高峰价；每分钟重读一次，换模型 / 换套餐 / 跨整点都跟着变
 
 价格用 selector 文档化的 `data-provider-id` / `data-model-id` 注入 `::after` 样式实现，不替换它的 label 组件——模型名、省略号、焦点、搜索、点击仍由 selector 自己负责。
@@ -63,8 +63,9 @@ TokenHub  已用 62%  [████░░]  剩 122万 积分            ↻  �
 
 - 只列**当前路由实际可选**的模型（读 `llm.listModels`），不是把文档里所有模型铺满
 - 只有一条滚动条（交给宿主 `.groups` 那个唯一的滚动容器），表头吸顶、页脚吸底
-- 每行单行：模型名 + 右对齐同列单价 `入8.8 出35.2`
-- 悬停任意一行：`缓存` 单价、**刊例价**（优惠价时的原价）、折合金额、该模型特殊规则（如 `minimax-m3` 输入超 512k 整档计价）
+- 图例一行写明列序：`入｜出｜缓存 · 本档 1,980 积分`
+- 每行单行：模型名 + 右对齐同列单价 `8.8｜35.2｜0.352`（输入｜输出｜缓存命中）
+- 悬停任意一行：**刊例价**（优惠价时的原价）、折合金额、该模型特殊规则（如 `minimax-m3` 输入超 512k 整档计价）
 
 ## 截图
 
@@ -229,7 +230,7 @@ console.log(inferPlan(1980, 'personal'))
 A DeepSeek Harness bundle that shows your Tencent Cloud **TokenHub** plan usage and each model's **credit price**, where you actually need them.
 
 - **Plan meter** under the composer: used percentage, credits remaining, cycle, expiry, token counts, current model rate, yuan equivalent, and the credits this session has spent.
-- **Price on every model**: the model selector prints `入60 出180` (input/output credits per 1M tokens) after each model name, using the selector's documented `data-model-id` style hook instead of replacing its label component.
+- **Price on every model**: the model selector prints `8.8｜35.2｜0.352` after each model name — input, output and cache-hit credits per 1M tokens, in that order — through the selector's documented `data-model-id` style hook instead of replacing its label component.
 - **Price pane** in the model menu: only the models your route actually offers, one scrollbar, sticky header/footer, list price and yuan conversion in the row tooltip.
 
 **Why**: the plan gateway (`…/plan/v3`) exposes no usage route, and Tencent Cloud publishes no price API — prices live only in an HTML document. The Host half signs `DescribeTokenPlanPersonalPackage` with a CAM key and ships a snapshot of the official credit table plus the rule engine (split vs. flat pricing, peak hours, limited-time rows, input-length tiers, plan-tier inference). It also folds each Session's own log into credits.
