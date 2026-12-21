@@ -5,6 +5,8 @@
   <p>Plan usage and per-model credit prices for Tencent Cloud TokenHub, inside DeepSeek Harness</p>
 
   <p>
+    <a href="https://www.npmjs.com/package/dsh-tokenhub-usage"><img alt="npm version" src="https://img.shields.io/npm/v/dsh-tokenhub-usage" /></a>
+    <a href="https://www.npmjs.com/package/dsh-tokenhub-usage"><img alt="npm downloads" src="https://img.shields.io/npm/dm/dsh-tokenhub-usage" /></a>
     <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg" /></a>
     <a href="https://github.com/Leeero/dsh-tokenhub-usage/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Leeero/dsh-tokenhub-usage" /></a>
     <img alt="DSH 0.3.0-rc.2+" src="https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe" />
@@ -83,11 +85,11 @@ TokenHub  已用 62%  [████░░]  剩 122万 积分            ↻  �
 **方式 B：命令行装进 profile**
 
 ```sh
+# 从 npm 装（推荐）
+dsh plugin --profile <你的 profile 名> add dsh-tokenhub-usage
+
 # 从 GitHub 装（任何提交都能装，不需要 npm）
 dsh plugin --profile <你的 profile 名> add github:Leeero/dsh-tokenhub-usage
-
-# 从 npm 装（包名 dsh-tokenhub-usage；npm 上有该版本时可用）
-dsh plugin --profile <你的 profile 名> add dsh-tokenhub-usage
 ```
 
 这两条命令都只是把包装进 profile 的 `node_modules`；还要在 **Plugins** 页确认 `dsh-tokenhub-usage` 这一行存在并启用（没有出现就用方式 A 指向 `node_modules/dsh-tokenhub-usage` 或 `node_modules/@local/dsh-tokenhub-usage`），然后重启。
@@ -111,7 +113,7 @@ dsh plugin --profile <你的 profile 名> add dsh-tokenhub-usage
 - 市场截图 `screenshots.json` —— ✅ 指向 `docs/screenshots/` 里的两张
 - 描述必须与代码一致（评审会对着源码核）—— 见上方功能表
 
-> 包名 `dsh-tokenhub-usage` 与 npm 包名一致；发布 npm 后，列表的 npm 映射会由 registry 按 `repository` 字段自动关联，条目里不需要写 `npm:`。
+> 已发布到 npm：[`dsh-tokenhub-usage`](https://www.npmjs.com/package/dsh-tokenhub-usage)。列表的 npm 映射由 registry 按 `repository` 字段自动关联，条目里不需要写 `npm:`。
 
 ## 配置
 
