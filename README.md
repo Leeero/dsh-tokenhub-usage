@@ -86,13 +86,25 @@ TokenHub  已用 62%  [████░░]  剩 122万 积分            ↻  �
 
 ```sh
 # 从 npm 装（推荐）
-dsh plugin --profile <你的 profile 名> add dsh-tokenhub-usage
+dsh plugin --profile <profile 名> add dsh-tokenhub-usage
 
-# 从 GitHub 装（任何提交都能装，不需要 npm）
-dsh plugin --profile <你的 profile 名> add github:Leeero/dsh-tokenhub-usage
+# 从 GitHub 装（跟主干最新提交，不需要 npm）
+dsh plugin --profile <profile 名> add github:Leeero/dsh-tokenhub-usage
 ```
 
-这两条命令都只是把包装进 profile 的 `node_modules`；还要在 **Plugins** 页确认 `dsh-tokenhub-usage` 这一行存在并启用（没有出现就用方式 A 指向 `node_modules/dsh-tokenhub-usage` 或 `node_modules/@local/dsh-tokenhub-usage`），然后重启。
+拆开看这两行：
+
+| 片段 | 含义 |
+| --- | --- |
+| `dsh plugin` | DSH 的插件命令，本身不做安装，**把后面的参数原样转给 pnpm**，在 profile 目录里执行 |
+| `--profile <profile 名>` | 装到哪个 profile。取值就是 `~/.dsh/profiles/` 下的目录名（例如 `desktop`、`web`），`<...>` 是占位符，要换成真实名字 |
+| `add <spec>` | pnpm 的 `add`：下载包装进该 profile 的 `node_modules`，并记进它的 `package.json` 依赖 |
+| `dsh-tokenhub-usage` | npm 包名，pnpm 从 registry 解析版本 |
+| `github:owner/repo` | pnpm 的 Git 协议：直接装仓库默认分支，不经过 npm；依赖会记成 `github:Leeero/dsh-tokenhub-usage` |
+
+两种装法的差别只在「以后怎么更新」：npm 装法是换版本号（`add dsh-tokenhub-usage@1.3.1`），Git 装法是把新提交拉下来；DSH 插件页的「更新」对 Git 依赖按提交比较。
+
+> `add` 只负责**装**，不会自动把 bundle 选进 profile 的 `dsh.profile.bundles`。所以装完还要在 **Plugins** 页把 `dsh-tokenhub-usage` 这一行打开（或确认它是启用状态），然后重启 DSH。
 
 > `dsh plugin add` 不会装「发布不满 24 小时」的版本（pnpm 会静默落到 24h 前的最新版）；想马上试刚发的版本，写明确版本号，例如 `dsh-tokenhub-usage@1.3.0`。
 
