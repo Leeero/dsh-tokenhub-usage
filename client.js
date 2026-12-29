@@ -95,35 +95,39 @@ window.__ModuleLoader__.load({
       '.thu-menu-label{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.thu-menu-value{flex:none;color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums}',
       '.thu-menu-chevron{flex:none;color:var(--dsw-alias-label-tertiary);font-size:12px}',
-      // The host menu is a 4px-padded box whose `.groups` wrapper is already the scroll
-      // container, so this pane never scrolls: it adds 8px of its own to reach the 12px
-      // inset the plan popover uses, and pins its header and footer inside that scroller.
-      '.thu-pane{box-sizing:border-box;display:flex;flex-direction:column;width:100%;',
-      'padding:4px 8px 0;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}',
-      '.thu-pane-head{position:sticky;top:0;z-index:1;display:flex;flex-direction:column;gap:1px;min-width:0;',
-      'margin:-4px -8px 0;padding:6px 8px 5px;border-bottom:1px solid var(--dsw-alias-border-l1);',
-      'background:var(--dsw-specific-menu,var(--dsw-alias-bg-overlay))}',
-      '.thu-pane-headline{display:flex;align-items:center;gap:6px;min-width:0}',
+      // The host caps a detail pane at 240px and scrolls it inside its own `.groups`, which
+      // leaves about 200px here. Header labels and prices therefore live in ONE grid with
+      // no column gap, so every price column is exactly as wide as its widest number and
+      // the labels sit over their own columns. Sticky cells tile the full width and paint
+      // the translucent menu fill over an opaque base, otherwise scrolled rows show through.
+      '.thu-pane{box-sizing:border-box;display:flex;flex-direction:column;width:100%;padding:0 8px;',
+      'font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}',
+      '.thu-pane-table{display:grid;grid-template-columns:minmax(0,1fr) max-content max-content max-content;',
+      'column-gap:0;align-items:baseline;padding-bottom:2px}',
+      '.thu-pane-headline,.thu-pane-col,.thu-pane-foot{background-color:var(--dsw-alias-bg-layer-2,#fff);',
+      'background-image:linear-gradient(var(--dsw-specific-menu,transparent),var(--dsw-specific-menu,transparent))}',
+      '.thu-pane-headline{position:sticky;top:0;z-index:3;grid-column:1 / -1;display:flex;align-items:center;',
+      'gap:6px;min-width:0;padding:8px 0 2px;line-height:20px}',
       '.thu-pane-title{min-width:0;font-weight:500;color:var(--dsw-alias-label-primary);',
-      'overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      '.thu-pane-legend{color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:15px;',
       'overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.thu-pane-band{flex:none;margin-left:auto;padding:0 6px;border-radius:999px;font-size:11px;',
       'line-height:16px;white-space:nowrap;color:var(--dsw-alias-label-secondary);',
       'background:var(--dsw-alias-interactive-bg-hover)}',
-      '.thu-pane-list{display:flex;flex-direction:column;min-height:0;padding:2px 0}',
-      '.thu-price-row{display:flex;align-items:baseline;gap:8px;padding:3px 0}',
-      '.thu-price-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;',
-      'color:var(--dsw-alias-label-secondary)}',
-      '.thu-price-value{flex:none;font-size:11px;line-height:16px;white-space:nowrap;',
-      'font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}',
-      '.thu-price-row[data-unknown="true"] .thu-price-name,',
-      '.thu-price-row[data-unknown="true"] .thu-price-value{color:var(--dsw-alias-label-tertiary)}',
-      '.thu-pane-foot{position:sticky;bottom:0;z-index:1;display:flex;flex:none;flex-wrap:wrap;gap:0 8px;',
-      'margin:0 -8px;padding:6px 8px 4px;border-top:1px solid var(--dsw-alias-border-l1);',
-      'background:var(--dsw-specific-menu,var(--dsw-alias-bg-overlay));font-size:11px;line-height:15px;',
-      'color:var(--dsw-alias-label-tertiary)}',
-      '.thu-price-note{color:var(--dsw-alias-label-tertiary);line-height:17px}',
+      // `top:30px` is the headline's own height (8 + 20 + 2), so the labels park right under it.
+      '.thu-pane-col{position:sticky;top:30px;z-index:2;align-self:stretch;padding:0 0 4px 6px;text-align:right;',
+      'font-size:11px;line-height:15px;color:var(--dsw-alias-label-tertiary);',
+      'border-bottom:1px solid var(--dsw-alias-border-l1)}',
+      '.thu-price-row{display:contents}',
+      '.thu-price-name{min-width:0;padding:2px 6px 2px 0;overflow-wrap:break-word}',
+      '.thu-price-num,.thu-price-flat{padding:2px 0 2px 6px;text-align:right;white-space:nowrap;font-size:11px;',
+      'line-height:16px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}',
+      '.thu-price-flat{grid-column:2 / -1}',
+      '.thu-price-tag{margin-right:4px;color:var(--dsw-alias-label-tertiary)}',
+      '.thu-price-none,.thu-price-row[data-unknown="true"] .thu-price-name{color:var(--dsw-alias-label-tertiary)}',
+      '.thu-price-note{grid-column:1 / -1;padding:4px 0;color:var(--dsw-alias-label-tertiary);line-height:17px}',
+      '.thu-pane-foot{position:sticky;bottom:0;z-index:2;margin:0 -8px;padding:5px 8px 4px;',
+      'border-top:1px solid var(--dsw-alias-border-l1);font-size:11px;line-height:15px;',
+      'color:var(--dsw-alias-label-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     ].join('')
 
     const DICTIONARIES = {
@@ -188,7 +192,7 @@ window.__ModuleLoader__.load({
         priceTitle: 'TokenHub credit prices',
         priceUnit: 'credits per 1M tokens',
         priceSeparator: '｜',
-        priceLegendOrder: 'in｜out｜cache',
+        priceFlatShort: 'flat',
         priceInShort: 'in',
         priceOutShort: 'out',
         pricePerMillion: 'per 1M tokens',
@@ -274,7 +278,7 @@ window.__ModuleLoader__.load({
         priceTitle: 'TokenHub 积分抵扣价',
         priceUnit: '每百万 tokens 积分',
         priceSeparator: '｜',
-        priceLegendOrder: '入｜出｜缓存',
+        priceFlatShort: '统一',
         priceInShort: '入',
         priceOutShort: '出',
         pricePerMillion: '每百万 tokens',
@@ -434,15 +438,17 @@ window.__ModuleLoader__.load({
     /** The row tooltip: the full rate, cache line, and the 刊例价 behind a promo. */
     function priceTooltip(model, t) {
       const parts = []
-      const rate = rowRate(model, t)
-      if (rate !== '') {
-        parts.push(`${model.mode === 'flat' ? t('priceFlat') : t('priceLegendOrder')} ${rate}`)
+      if (model.mode === 'flat') {
+        parts.push(`${t('priceFlat')} ${formatRate(model.flat)}`)
+      } else {
+        parts.push(`${t('priceInShort')} ${formatRate(model.input)}`)
+        parts.push(`${t('priceOutShort')} ${formatRate(model.output)}`)
+        if (Number(model.cacheRead) > 0) parts.push(`${t('priceCacheShort')} ${formatRate(model.cacheRead)}`)
       }
       if (model.priced === 'promo' && model.list !== null && typeof model.list === 'object') {
         const list = model.mode === 'flat'
           ? formatRate(model.flatList)
-          : [formatRate(model.list.input), formatRate(model.list.output)]
-            .join(t('priceSeparator'))
+          : `${formatRate(model.list.input)} / ${formatRate(model.list.output)}`
         parts.push(`${t('priceListPrice')} ${list}`)
       }
       const money = moneyText(model, t)
@@ -697,13 +703,15 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * The keyed detail pane: every model the routed provider advertises, with the credit
-     * price in force right now. Prices are per million tokens; split-priced models read
-     * `input/output` and flat-priced ones read one number for every token type.
+     * The keyed detail pane: the models the routed provider advertises, each with the
+     * credit price in force right now.
      *
-     * Header and footer stay put while the price rows scroll, and every price sits in one
-     * right-aligned column: the rows are `display: contents` inside a single two-column
-     * grid, so the value column is as wide as the longest price in the list.
+     * The host caps a detail pane at 240px, so a row is a name plus three right-aligned
+     * numbers under their own header labels (入 / 出 / 缓存). The columns line up down
+     * the list, which is what makes one price comparable across models without reading
+     * every row. Long names wrap instead of truncating: an ellipsis would cut the version
+     * suffix that tells two DeepSeek rows apart. A flat-priced model has one price for
+     * every token type, so it shows one number tagged `统一`.
      */
     function PricePane(props) {
       const t = props.t
@@ -713,61 +721,76 @@ window.__ModuleLoader__.load({
       const catalogIds = payload !== null && Array.isArray(payload.catalogIds) && payload.catalogIds.length > 0
         ? payload.catalogIds
         : null
-      const listed = catalogIds === null ? models : models.filter(model => catalogIds.includes(model.id))
+      // The picker's own order, so a model sits in the same place here as in the menu behind.
+      const listed = catalogIds === null
+        ? models
+        : catalogIds
+          .map(id => models.find(model => model !== null && typeof model === 'object' && model.id === id))
+          .filter(model => model !== undefined)
       const band = payload !== null && typeof payload.band === 'string' ? payload.band : null
       const plan = payload !== null && payload.plan !== null && typeof payload.plan === 'object' ? payload.plan : null
       const promoCount = listed.filter(model => model.priced === 'promo' && hasRate(model)).length
-      const hasFlat = listed.some(model => model.mode === 'flat' && hasRate(model))
 
-      const head = h('div', { className: 'thu-pane-head', key: 'head' },
-        h('div', { className: 'thu-pane-headline' },
+      const source = payload !== null && typeof payload.updated === 'string'
+        ? t('priceSource', { date: payload.updated })
+        : null
+      const head = [
+        h('div', { className: 'thu-pane-headline', key: 'head', title: source ?? undefined },
           h('span', { className: 'thu-pane-title' }, t('priceUnit')),
           band === null || !bandMatters(payload)
             ? null
             : h('span', { className: 'thu-pane-band' }, band === 'peak' ? t('pricePeak') : t('priceOffPeak'))),
-        h('div', { className: 'thu-pane-legend' }, [
-          [t('priceInShort'), t('priceOutShort'), t('priceCacheShort')].join(t('priceSeparator')),
-          plan !== null && Number(plan.totalCredits) > 0
-            ? ` · ${t('pricePlanTotal', { credits: formatCount(plan.totalCredits, undefined) })}`
-            : '',
-        ].join('')))
+        h('span', { className: 'thu-pane-col', key: 'col-name' }),
+        h('span', { className: 'thu-pane-col', key: 'col-in' }, t('priceInShort')),
+        h('span', { className: 'thu-pane-col', key: 'col-out' }, t('priceOutShort')),
+        h('span', { className: 'thu-pane-col', key: 'col-cache' }, t('priceCacheShort')),
+      ]
 
       const items = []
       if (listed.length === 0) {
         items.push(h('div', { className: 'thu-price-note', key: 'empty' }, t('priceHint')))
       }
       for (const model of listed) {
-        const text = rowRate(model, t)
-        const unknown = text === ''
-        items.push(h('div', {
-          className: 'thu-price-row',
-          key: typeof model.id === 'string' ? model.id : String(items.length),
-          'data-unknown': unknown,
-        },
-        h('span', { className: 'thu-price-name', title: typeof model.name === 'string' ? model.name : undefined },
-          typeof model.name === 'string' ? model.name : String(model.id)),
-        h('span', {
-          className: 'thu-price-value',
-          title: unknown ? undefined : priceTooltip(model, t),
-        }, unknown
-          ? (model.mode === 'flat' ? t('priceTierUnknown') : t('priceNoPrice'))
-          : text)))
+        const key = typeof model.id === 'string' ? model.id : String(items.length)
+        const name = typeof model.name === 'string' ? model.name : String(model.id)
+        const known = hasRate(model)
+        const flat = model.mode === 'flat'
+        const tip = known ? priceTooltip(model, t) : undefined
+        if (flat || !known) {
+          items.push(h('div', { className: 'thu-price-row', key, 'data-unknown': !known },
+            h('span', { className: 'thu-price-name', title: name }, name),
+            h('span', {
+              className: known ? 'thu-price-flat' : 'thu-price-flat thu-price-none',
+              title: tip,
+            }, known
+              ? [h('span', { className: 'thu-price-tag', key: 'tag' }, t('priceFlatShort')), formatRate(model.flat)]
+              : (flat ? t('priceTierUnknown') : t('priceNoPrice')))))
+          continue
+        }
+        items.push(h('div', { className: 'thu-price-row', key },
+          h('span', { className: 'thu-price-name', title: name }, name),
+          h('span', { className: 'thu-price-num', title: tip }, formatRate(model.input)),
+          h('span', { className: 'thu-price-num', title: tip }, formatRate(model.output)),
+          // A model that prices no cache hits has no number to show here, not a zero.
+          h('span', {
+            className: Number(model.cacheRead) > 0 ? 'thu-price-num' : 'thu-price-num thu-price-none',
+            title: tip,
+          }, Number(model.cacheRead) > 0 ? formatRate(model.cacheRead) : '—')))
       }
 
+      // One quiet line: what kind of price this is, and the plan it is spent from. The
+      // yuan rate and the snapshot date are in the tooltips, where they do not crowd it.
       const foot = []
-      if (promoCount > 0) foot.push(h('span', { key: 'promo' }, t('pricePromoNote')))
-      if (hasFlat && plan !== null && typeof plan.tier === 'string') {
-        foot.push(h('span', { key: 'flat' }, `${t('priceFlat')} · ${plan.tier}`))
+      if (promoCount > 0) foot.push(t('pricePromoNote'))
+      if (plan !== null && Number(plan.totalCredits) > 0) {
+        foot.push(t('pricePlanTotal', { credits: formatCount(plan.totalCredits, undefined) }))
       }
-      foot.push(h('span', { key: 'money' }, t('priceMoneyRate')))
-      if (payload !== null && typeof payload.updated === 'string') {
-        foot.push(h('span', { key: 'source' }, t('priceSource', { date: payload.updated })))
-      }
+      const footText = foot.length > 0 ? foot.join(' · ') : t('priceMoneyRate')
+      const footTip = [footText, t('priceMoneyRate'), source].filter(part => part !== null).join(' · ')
 
       return h('div', { className: 'thu-pane' },
-        head,
-        h('div', { className: 'thu-pane-list', key: 'list' }, items),
-        foot.length === 0 ? null : h('div', { className: 'thu-pane-foot', key: 'foot' }, foot))
+        h('div', { className: 'thu-pane-table', key: 'table' }, [...head, ...items]),
+        h('div', { className: 'thu-pane-foot', key: 'foot', title: footTip }, footText))
     }
 
     function UsageView(props) {

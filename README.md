@@ -9,7 +9,7 @@
     <a href="https://www.npmjs.com/package/dsh-tokenhub-usage"><img alt="npm downloads" src="https://img.shields.io/npm/dm/dsh-tokenhub-usage" /></a>
     <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg" /></a>
     <a href="https://github.com/Leeero/dsh-tokenhub-usage/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Leeero/dsh-tokenhub-usage" /></a>
-    <img alt="DSH 0.3.0-rc.2+" src="https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe" />
+    <img alt="DSH ^0.3.0-rc.2 || ^0.4.0-rc.1" src="https://img.shields.io/badge/DSH-%5E0.3.0--rc.2%20%7C%7C%20%5E0.4.0--rc.1-4d6bfe" />
     <img alt="Platform: web" src="https://img.shields.io/badge/platform-web-6b7280" />
   </p>
 
@@ -61,11 +61,16 @@ TokenHub  已用 62%  [████░░]  剩 122万 积分            ↻  �
 
 菜单底部多一行 `TokenHub 价格`，点开是价目表：
 
-- 只列**当前路由实际可选**的模型（读 `llm.listModels`），不是把文档里所有模型铺满
-- 只有一条滚动条（交给宿主 `.groups` 那个唯一的滚动容器），表头吸顶、页脚吸底
-- 图例一行写明列序：`入｜出｜缓存 · 本档 1,980 积分`
-- 每行单行：模型名 + 右对齐同列单价 `8.8｜35.2｜0.352`（输入｜输出｜缓存命中）
-- 悬停任意一行：**刊例价**（优惠价时的原价）、折合金额、该模型特殊规则（如 `minimax-m3` 输入超 512k 整档计价）
+- 优先只列**当前路由实际可选**的模型（读 `llm.listModels`），并按**模型选择器自己的顺序**排列——在菜单里排第几，价目表里就排第几；提供方目录读不到时回退到内置价目表收录的模型
+- 只有一条滚动条（交给宿主 `.groups` 那个唯一的滚动容器），标题与列名吸顶、页脚吸底
+- 价格排成**三列**，列名 `入` `出` `缓存` 就在各自数字的正上方，数字右对齐、同列对齐，可以纵向比较
+- 统一计价的模型只有一个价，显示成一个数并标 `统一`；未知档位显示 `套餐档位未知`
+- 长模型名**换行而不截断**：省略号会切掉区分两个 DeepSeek 版本的后缀
+- 页脚只有一行 `限时优惠价 · 本档 1,980 积分`；`20 积分 = 1 元` 与快照日期放在表头、页脚的悬停提示里
+- 吸顶 / 吸底的条用不透明底色：菜单表面本身只有 94% 不透明，直接拿来当背景会透出滚过去的行
+- 悬停任意价格单元格：完整口径、**刊例价**（优惠价时的原价）、折合金额、该模型特殊规则（如 `minimax-m3` 输入超 512k 整档计价）
+
+宿主把详情面板宽度固定在 240px（`width: min(240px, 100vw - 24px)`），扣掉内边距和滚动条约剩 200px——这就是长名字要换行的原因，不是排版疏忽。
 
 ## 截图
 
@@ -75,7 +80,9 @@ TokenHub  已用 62%  [████░░]  剩 122万 积分            ↻  �
 
 ## 安装
 
-这是一个 DSH **bundle**（Host 半 + Client 半 + 一条 `cordis.patch.yml` 行），装进某个 profile 后对该 profile 的所有会话生效。三种装法任选一种。
+这是一个 DSH **bundle**（Host 半 + Client 半 + 一条 `cordis.patch.yml` 行），装进某个 profile 后对该 profile 的所有会话生效。支持 **DSH 0.3.0-rc.2 起的 0.3.x，以及 0.4.0-rc.1 起的 0.4.x**（`engines.dsh: ^0.3.0-rc.2 || ^0.4.0-rc.1`）。三种装法任选一种。
+
+> **DSH 0.4 兼容更新（1.5.0）**：会话积分改用异步 `session.readEvents()`，并在旧宿主上保留同步 `snapshotEvents()` 兜底；并发轮询会合并为同一次异步折叠，日志读取失败时不会推进游标、跳过未计价事件。
 
 **方式 A：从 npm 装（一行命令）**
 
@@ -109,7 +116,7 @@ dsh plugin --profile <profile 名> add github:Leeero/dsh-tokenhub-usage
 
 跟主干最新提交；代价是以后更新按 commit 比较，而不是版本号。
 
-> pnpm 会跳过「发布不满 24 小时」的版本，静默落到一天前的最新版；要立刻装刚发的版本请写全版本号，例如 `dsh-tokenhub-usage@1.3.1`。
+> pnpm 会跳过「发布不满 24 小时」的版本，静默落到一天前的最新版；要立刻装刚发的版本请写全版本号，例如 `dsh-tokenhub-usage@1.5.0`。
 
 > 重启是必须的：Client 半在 DSH 启动时构建，刷新页面不会加载新版。
 
@@ -231,11 +238,11 @@ A DeepSeek Harness bundle that shows your Tencent Cloud **TokenHub** plan usage 
 
 - **Plan meter** under the composer: used percentage, credits remaining, cycle, expiry, token counts, current model rate, yuan equivalent, and the credits this session has spent.
 - **Price on every model**: the model selector prints `8.8｜35.2｜0.352` after each model name — input, output and cache-hit credits per 1M tokens, in that order — through the selector's documented `data-model-id` style hook instead of replacing its label component.
-- **Price pane** in the model menu: only the models your route actually offers, one scrollbar, sticky header/footer, list price and yuan conversion in the row tooltip.
+- **Price pane** in the model menu: the models your route actually offers (falling back to the bundled price table when the provider catalog is unavailable), aligned input/output/cache columns, one scrollbar, sticky header/footer, and list price plus yuan conversion in the price-cell tooltips.
 
 **Why**: the plan gateway (`…/plan/v3`) exposes no usage route, and Tencent Cloud publishes no price API — prices live only in an HTML document. The Host half signs `DescribeTokenPlanPersonalPackage` with a CAM key and ships a snapshot of the official credit table plus the rule engine (split vs. flat pricing, peak hours, limited-time rows, input-length tiers, plan-tier inference). It also folds each Session's own log into credits.
 
-**Install**: `dsh plugin --profile <profile> add dsh-tokenhub-usage`, enable the row under **Plugins**, then restart DSH (or add the cloned directory through **Plugins → Add plugin**).
+**Install**: `dsh plugin --profile <profile> add dsh-tokenhub-usage`, enable the row under **Plugins**, then restart DSH (or add the cloned directory through **Plugins → Add plugin**). Supports DSH 0.3.x from 0.3.0-rc.2 and DSH 0.4.x from 0.4.0-rc.1.
 
 **Configuration**: create a CAM key with `QcloudTokenHubReadOnlyAccess`, paste it into the panel once (or set `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY`). Optional config: `providerId`, `priceMode` (`auto`/`list`/`promo`), `planTier`, `priceOverrides`, `sessionCost`, `inputIncludesCache`, `refreshSeconds`, `productType`, `region`.
 

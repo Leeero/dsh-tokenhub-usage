@@ -1,12 +1,15 @@
 {
   "name": "dsh-tokenhub-usage",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "type": "module",
   "description": "DeepSeek Harness bundle: live Tencent Cloud TokenHub plan usage and per-model credit prices",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Leeero/dsh-tokenhub-usage.git"
+  },
+  "scripts": {
+    "test": "node --test"
   },
   "homepage": "https://github.com/Leeero/dsh-tokenhub-usage#readme",
   "bugs": {
@@ -41,7 +44,7 @@
     "README.md"
   ],
   "engines": {
-    "dsh": "^0.3.0-rc.2"
+    "dsh": "^0.3.0-rc.2 || ^0.4.0-rc.1"
   },
   "dsh": {
     "bundle": {

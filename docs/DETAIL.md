@@ -4,7 +4,7 @@
 
 **Usage** — the bar under the composer shows the plan's used percentage, a 4px gauge and the remaining credits. Open it for status, cycle, expiry, input / output / cached tokens and region.
 
-**Price** — every model in the composer's model selector carries its credit price right after its name, such as `Hy4 60/180` or `MiniMax-M3 42/168`. Split-priced models read `input/output`; flat-priced ones (Auto, DeepSeek direct, GLM-5.2, Hy3) read one number. The unit is **credits per million tokens**, and the number is the price in force: the limited-time price while a promo runs, the peak price inside peak hours.
+**Price** — every model in the composer's model selector carries its current credit rate right after its name, such as `Hy4 8.8｜35.2｜0.352`. For split-priced models the numbers are **input｜output｜cache-hit** credits per million tokens; a model that prices no cache hit omits the third number. Flat-priced models (Auto, DeepSeek direct, GLM-5.2, Hy3) show a single number in the selector and a `flat` tag in the price pane. The rate is the price in force: the limited-time price while a promo runs, the peak price inside peak hours.
 
 ## Where the numbers come from
 
@@ -15,7 +15,7 @@ The plan tier (Lite / Standard / Pro / Max) is inferred from the credit total th
 ## Panel and price list
 
 - The details popover adds the current model with its price, and this session's credits folded from the session log.
-- The model menu gains a `TokenHub 价格` row that opens a price list for exactly the models the routed provider offers, with `* limited-time` markers and the snapshot date.
+- The model menu gains a `TokenHub 价格` row that opens a price list for the models the routed provider offers (or the bundled priced set when that catalog is unavailable). Prices sit in aligned input / output / cache columns; flat-tier models show one number marked `flat`, and a model with no cache price shows `—`. When applicable, the footer calls out limited-time prices and the plan's credit total, while the full list price, yuan equivalent, snapshot date and special rules stay in the price-cell and header tooltips.
 
 ## Configuration
 

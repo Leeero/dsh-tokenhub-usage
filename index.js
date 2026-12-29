@@ -460,8 +460,10 @@ export function apply(ctx, config = {}) {
     }
   }
 
-  /** Per-Session folds, keyed by Session id; `seq` is the watermark already priced. */
+  /** Per-Session folds, keyed by Session id; `seq` is the next log offset not yet priced. */
   const sessionFolds = new Map()
+  /** In-flight Session reads, so concurrent requests share one fold pass. */
+  const sessionReads = new Map()
 
   /** Make a usage read available so `planContext` can name the plan tier. */
   async function ensureUsage() {
@@ -567,10 +569,14 @@ export function apply(ctx, config = {}) {
 
   /**
    * Credits one Session has consumed so far, folded from its own log.
+   *
+   * DSH 0.4 replaced the synchronous `snapshotEvents` reader with the async
+   * `readEvents`; this prefers `readEvents` and keeps `snapshotEvents` only for
+   * hosts old enough to lack it.
    * @param {string} sessionId - Session to price.
-   * @returns {Record<string, unknown>} the Session cost answer.
+   * @returns {Promise<Record<string, unknown>>} the Session cost answer.
    */
-  function sessionCostPayload(sessionId) {
+  async function computeSessionCostPayload(sessionId) {
     if (!options.sessionCost) {
       return { ...metadata(), ok: false, configured: true, errorCode: 'Disabled', errorDetail: 'sessionCost is off' }
     }
@@ -595,24 +601,34 @@ export function apply(ctx, config = {}) {
     // A rewound or forked log can hand back an earlier watermark: price it again from zero.
     if (Number.isFinite(end) && end < fold.seq) fold = emptyFold(key)
     let events = []
+    let read = false
     try {
-      events = typeof session.snapshotEvents === 'function'
-        ? session.snapshotEvents(fold.seq === 0 ? undefined : fold.seq)
-        : []
+      const from = fold.seq
+      const to = Number.isFinite(end) ? end : undefined
+      if (typeof session.readEvents === 'function') {
+        events = await session.readEvents(from, to)
+      } else if (typeof session.snapshotEvents === 'function') {
+        events = session.snapshotEvents(from, to)
+      }
+      read = events !== null && events !== undefined && typeof events[Symbol.iterator] === 'function'
     } catch {
       events = []
+      read = false
     }
-    let watermark = fold.seq
-    for (const event of events) {
-      if (event === null || typeof event !== 'object' || event.type !== 'assistant/message') continue
-      const seq = Number(event.seq)
-      if (Number.isFinite(seq)) {
-        if (seq <= fold.seq) continue
-        if (seq > watermark) watermark = seq
+    let nextOffset = fold.seq
+    if (read) {
+      for (const event of events) {
+        if (event === null || typeof event !== 'object' || event.type !== 'assistant/message') continue
+        const seq = Number(event.seq)
+        if (Number.isFinite(seq)) {
+          if (seq < fold.seq) continue
+          if (seq + 1 > nextOffset) nextOffset = seq + 1
+        }
+        foldUsage(fold, event, plan)
       }
-      foldUsage(fold, event, plan)
+      // A failed log read must leave the watermark untouched so the next poll can retry it.
+      fold.seq = Number.isFinite(end) ? Math.max(nextOffset, end) : nextOffset
     }
-    fold.seq = Number.isFinite(end) ? Math.max(watermark, end) : watermark
     sessionFolds.set(sessionId, fold)
     const byModel = [...fold.byModel.values()]
       .map(row => ({
@@ -638,6 +654,23 @@ export function apply(ctx, config = {}) {
       plan,
       at: new Date().toISOString(),
     }
+  }
+
+  /**
+   * Serialize concurrent cost requests per Session. Async `readEvents` opened a
+   * gap the old synchronous fold did not have: two overlapping polls could both
+   * price the same events into one shared fold.
+   * @param {string} sessionId - Session to price.
+   * @returns {Promise<Record<string, unknown>>} the shared Session cost answer.
+   */
+  function sessionCostPayload(sessionId) {
+    const pending = sessionReads.get(sessionId)
+    if (pending !== undefined) return pending
+    const promise = computeSessionCostPayload(sessionId).finally(() => {
+      if (sessionReads.get(sessionId) === promise) sessionReads.delete(sessionId)
+    })
+    sessionReads.set(sessionId, promise)
+    return promise
   }
 
   function sendJson(res, status, payload) {
@@ -723,6 +756,8 @@ export function apply(ctx, config = {}) {
       return
     }
     cache = { at: 0, payload: null }
+    // A newly saved key may belong to the other TokenHub region.
+    effectiveRegion = options.region !== '' ? options.region : undefined
     sendJson(res, 200, {
       ok: true,
       saved: writes.map(write => write.field),
@@ -750,7 +785,7 @@ export function apply(ctx, config = {}) {
           return
         }
         await ensureUsage()
-        sendJson(res, 200, sessionCostPayload(id))
+        sendJson(res, 200, await sessionCostPayload(id))
         return
       }
       if (suffix === '/secrets' && req.method === 'POST') {
